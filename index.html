@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fura-fila">
+<meta name="theme-color" content="#1A1A2E">
+<title>Fura-fila</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#1A1A2E;--accent:#E94560;--green:#00C896;--amber:#FFB830;--red:#FF4757;--bg:#F4F3F0;--surface:#fff;--border:rgba(0,0,0,0.08);--text:#1A1A2E;--muted:#7A7A8C;--r:18px;--rsm:12px;--navh:64px;--sab:env(safe-area-inset-bottom,0px);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+#role-screen{position:fixed;inset:0;background:var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;padding:32px 24px;overflow-y:auto;}
+.role-logo{font-family:'Syne',sans-serif;font-size:34px;font-weight:700;color:#fff;margin-bottom:4px;}
+.role-logo span{color:var(--accent);}
+.role-tag{font-size:14px;color:rgba(255,255,255,0.45);margin-bottom:40px;}
+.role-card{width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:var(--r);padding:18px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .15s;}
+.role-card:active{transform:scale(.97);}
+.ri{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.rn{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;color:#fff;}
+.rd{font-size:12px;color:rgba(255,255,255,0.45);margin-top:2px;}
+.ra{margin-left:auto;color:rgba(255,255,255,0.3);font-size:22px;}
+#app{display:none;flex-direction:column;height:100%;}
+.screen{display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--navh) + var(--sab) + 8px);}
+.screen.active{display:block;}
+.topbar{background:var(--brand);padding:0 18px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;flex-shrink:0;}
+.topbar-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:600;color:#fff;}
+.topbar-logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#fff;}
+.topbar-logo span{color:var(--accent);}
+.topbar-act{color:rgba(255,255,255,0.65);font-size:13px;cursor:pointer;}
+.back{color:rgba(255,255,255,0.8);font-size:24px;cursor:pointer;margin-right:6px;line-height:1;}
+.bnav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--navh) + var(--sab));background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding-top:8px;z-index:50;}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;}
+.bn-ico{font-size:22px;line-height:1;}
+.bn-lbl{font-size:10px;color:var(--muted);font-weight:500;}
+.bn.active .bn-lbl{color:var(--accent);}
+.bn-dot{width:4px;height:4px;border-radius:50%;background:var(--accent);opacity:0;}
+.bn.active .bn-dot{opacity:1;}
+.pb{padding:16px;}
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:18px;margin-bottom:13px;}
+.cardsm{background:var(--surface);border-radius:var(--rsm);border:1px solid var(--border);padding:13px;margin-bottom:10px;}
+.slbl{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px;}
+.hero{border-radius:var(--r);padding:22px;margin-bottom:13px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,0.05);}
+.hl{font-size:11px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.hn{font-family:'Syne',sans-serif;font-size:21px;font-weight:700;color:#fff;}
+.hv{font-family:'Syne',sans-serif;font-size:32px;font-weight:700;color:#fff;margin-top:13px;}
+.hsub{font-size:12px;color:rgba(255,255,255,0.45);margin-top:3px;}
+.btn{width:100%;padding:15px;border-radius:var(--rsm);border:none;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;transition:all .12s;}
+.btn:active{transform:scale(.97);}
+.btn-p{background:var(--accent);color:#fff;}
+.btn-s{background:var(--brand);color:#fff;}
+.btn-g{background:var(--green);color:#0a2a1e;}
+.btn-a{background:var(--amber);color:#3a2800;}
+.btn-o{background:transparent;border:1px solid var(--border);color:var(--text);}
+.field{margin-bottom:13px;}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
+.field input,.field select{width:100%;padding:13px 14px;border-radius:var(--rsm);border:1px solid var(--border);background:var(--bg);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);outline:none;}
+.field input:focus,.field select:focus{border-color:var(--accent);background:#fff;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.li{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);}
+.li:last-child{border-bottom:none;}
+.liico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.lim{flex:1;min-width:0;}
+.lit{font-size:14px;font-weight:500;}
+.lis{font-size:12px;color:var(--muted);margin-top:2px;}
+.lir{text-align:right;flex-shrink:0;}
+.liv{font-size:14px;font-weight:500;}
+.lirs{font-size:11px;color:var(--muted);margin-top:2px;}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;}
+.pdot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+.pg{background:rgba(0,200,150,.12);color:#00a87a;}
+.pa{background:rgba(255,184,48,.12);color:#cc8f00;}
+.pr{background:rgba(255,71,87,.12);color:#cc2233;}
+.pgr{background:rgba(122,122,140,.1);color:var(--muted);}
+.pp{background:rgba(233,69,96,.1);color:var(--accent);}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.steps{display:flex;align-items:center;margin-bottom:22px;}
+.sti{display:flex;align-items:center;flex:1;}
+.sti:last-child{flex:0;}
+.std{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid var(--border);color:var(--muted);background:var(--surface);flex-shrink:0;}
+.std.done{background:var(--green);border-color:var(--green);color:#fff;}
+.std.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.stl{flex:1;height:2px;background:var(--border);}
+.stl.done{background:var(--green);}
+.qrwrap{background:var(--brand);border-radius:var(--r);padding:26px 18px;display:flex;flex-direction:column;align-items:center;gap:13px;margin-bottom:13px;}
+.qrbox{background:#fff;border-radius:14px;padding:13px;width:156px;height:156px;display:flex;align-items:center;justify-content:center;}
+.qrcode{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;letter-spacing:5px;}
+.qrvenue{font-size:13px;color:rgba(255,255,255,0.55);}
+.qrtimer{font-size:11px;color:rgba(255,255,255,0.3);}
+.mapph{background:linear-gradient(135deg,#e4f0f7,#cde4f0);border-radius:var(--rsm);height:108px;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:12px;}
+.mpin{font-size:34px;animation:bounce 1.5s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.mlbl{position:absolute;bottom:8px;left:12px;font-size:11px;color:var(--muted);}
+.divider{border:none;border-top:1px solid var(--border);margin:11px 0;}
+.trow{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;}
+.trow .tl{color:var(--muted);}
+.trow .tv{font-weight:500;}
+.trow.grand .tl{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);}
+.trow.grand .tv{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--accent);}
+.toast{position:fixed;bottom:calc(var(--navh) + var(--sab) + 12px);left:50%;transform:translateX(-50%) translateY(60px);background:var(--brand);color:#fff;padding:12px 22px;border-radius:40px;font-size:13px;font-weight:500;z-index:999;transition:transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.2);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.swrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.swrow:last-child{border-bottom:none;}
+.sw{position:relative;width:46px;height:26px;flex-shrink:0;}
+.sw input{opacity:0;width:0;height:0;}
+.swsl{position:absolute;inset:0;background:#ccc;border-radius:13px;cursor:pointer;transition:.2s;}
+.swsl:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;}
+input:checked+.swsl{background:var(--green);}
+input:checked+.swsl:before{transform:translateX(20px);}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;}
+.stcard{background:var(--surface);border-radius:var(--rsm);border:1px solid var(--border);padding:14px;}
+.stval{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;}
+.stlbl{font-size:11px;color:var(--muted);margin-top:2px;}
+.stdelta{font-size:11px;color:var(--green);margin-top:4px;font-weight:500;}
+.aitem{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;}
+.aitem:last-child{border-bottom:none;}
+.an{flex:1;font-size:14px;}
+.aq{font-size:12px;color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:6px;}
+.ap{font-size:14px;font-weight:500;min-width:64px;text-align:right;}
+.dtable{width:100%;border-collapse:collapse;font-size:13px;}
+.dtable th{text-align:left;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:0 5px 10px;}
+.dtable td{padding:10px 5px;border-top:1px solid var(--border);}
+.optgrid{display:flex;gap:8px;margin-bottom:4px;}
+.optcard{flex:1;padding:11px 7px;border-radius:var(--rsm);border:1px solid var(--border);text-align:center;cursor:pointer;transition:all .15s;}
+.optcard:active{transform:scale(.97);}
+.optcard.sel{border:2px solid var(--accent);background:rgba(233,69,96,.05);}
+.oname{font-size:13px;font-weight:500;}
+.osub{font-size:11px;color:var(--muted);margin-top:2px;}
+.optcard.sel .osub{color:var(--accent);}
+.sucwrap{padding:36px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px;}
+.sucico{font-size:60px;}
+.suctit{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;}
+.sucsub{font-size:14px;color:var(--muted);line-height:1.6;}
+.qbadge{background:var(--brand);border-radius:var(--r);padding:20px;width:100%;text-align:center;}
+.qpos{font-family:'Syne',sans-serif;font-size:46px;font-weight:700;color:#fff;}
+.qlbl{font-size:12px;color:rgba(255,255,255,.45);margin-top:4px;}
+.qtim{font-size:14px;color:rgba(255,255,255,.65);margin-top:8px;}
+.scanner-wrap{background:#000;border-radius:var(--r);overflow:hidden;position:relative;aspect-ratio:1;margin-bottom:14px;display:flex;align-items:center;justify-content:center;}
+.sc-frame{position:absolute;inset:22%;pointer-events:none;}
+.sc-corner{position:absolute;width:22px;height:22px;}
+.sc-tl{top:0;left:0;border-top:3px solid var(--green);border-left:3px solid var(--green);border-radius:3px 0 0 0;}
+.sc-tr{top:0;right:0;border-top:3px solid var(--green);border-right:3px solid var(--green);border-radius:0 3px 0 0;}
+.sc-bl{bottom:0;left:0;border-bottom:3px solid var(--green);border-left:3px solid var(--green);border-radius:0 0 0 3px;}
+.sc-br{bottom:0;right:0;border-bottom:3px solid var(--green);border-right:3px solid var(--green);border-radius:0 0 3px 0;}
+.sc-line{position:absolute;left:22%;right:22%;height:2px;background:var(--green);opacity:.8;animation:scan 1.8s ease-in-out infinite;}
+@keyframes scan{0%{top:22%}100%{top:78%}}
+.nc-hero{background:linear-gradient(135deg,#0a0a1a,#1a0a2e);border-radius:var(--r);padding:22px;margin-bottom:13px;position:relative;overflow:hidden;}
+.nc-lights{display:flex;gap:6px;margin-bottom:13px;}
+.nc-light{width:8px;height:8px;border-radius:50%;animation:glow 1.5s ease-in-out infinite;}
+.nc-light:nth-child(2){animation-delay:.3s;}
+.nc-light:nth-child(3){animation-delay:.6s;}
+@keyframes glow{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+.install-bar{background:linear-gradient(135deg,var(--accent),#c73652);border-radius:var(--rsm);padding:13px 15px;display:flex;align-items:center;gap:12px;margin-bottom:13px;cursor:pointer;}
+.ib-text{flex:1;}
+.ib-tit{font-size:14px;font-weight:600;color:#fff;}
+.ib-sub{font-size:12px;color:rgba(255,255,255,.65);margin-top:2px;}
+.ib-btn{background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+</style>
+</head>
+<body>
+
+<!-- ROLE SELECTOR -->
+<div id="role-screen">
+  <div class="role-logo">Fura<span>-</span>fila</div>
+  <div class="role-tag">Pague e pule a fila</div>
+  <div class="role-card" onclick="startApp('client')">
+    <div class="ri" style="background:rgba(233,69,96,.15);">👤</div>
+    <div><div class="rn">Sou cliente</div><div class="rd">Pagar e pular a fila</div></div>
+    <div class="ra">›</div>
+  </div>
+  <div class="role-card" onclick="startApp('staff')">
+    <div class="ri" style="background:rgba(0,200,150,.15);">🧾</div>
+    <div><div class="rn">Sou atendente</div><div class="rd">Painel de comandas</div></div>
+    <div class="ra">›</div>
+  </div>
+  <div class="role-card" onclick="startApp('admin')">
+    <div class="ri" style="background:rgba(255,184,48,.15);">📊</div>
+    <div><div class="rn">Sou gestor</div><div class="rd">Painel administrativo</div></div>
+    <div class="ra">›</div>
+  </div>
+  <div class="role-card" onclick="startApp('signup')" style="border-color:rgba(233,69,96,.3);">
+    <div class="ri" style="background:rgba(233,69,96,.1);">🏪</div>
+    <div><div class="rn">Cadastrar estabelecimento</div><div class="rd">Seja parceiro Fura-fila</div></div>
+    <div class="ra">›</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<!-- ═══ CLIENT ═══ -->
+<div class="screen active" id="sc-client">
+  <!-- HOME -->
+  <div id="c-home">
+    <div class="topbar"><div class="topbar-logo">Fura<span>-</span>fila</div><div class="topbar-act" onclick="showRoles()">Sair</div></div>
+    <div class="pb">
+      <div id="inst-bar" class="install-bar" style="display:none;" onclick="doInstall()">
+        <div class="ib-text"><div class="ib-tit">📱 Instalar no celular</div><div class="ib-sub">Adicionar à tela inicial</div></div>
+        <button class="ib-btn">Instalar</button>
+      </div>
+      <div class="hero" style="background:var(--brand);">
+        <div class="hl">Bem-vindo de volta</div>
+        <div class="hn">Lucas Silva</div>
+        <div class="hv" id="c-hv">Sem conta aberta</div>
+        <div class="hsub" id="c-hs">Faça check-in num estabelecimento</div>
+      </div>
+      <div class="slbl">Próximos de você</div>
+      <div class="card" style="padding:0 18px;">
+        <div class="li" onclick="goCI('Sabor do Centro','R. dos Andradas, 142 — Centro','restaurante')">
+          <div class="liico" style="background:#FFF0F0;">🍽️</div>
+          <div class="lim"><div class="lit">Sabor do Centro</div><div class="lis">180 m · Por quilo</div></div>
+          <div class="lir"><span class="pill pa"><span class="pdot"></span>~22 min</span></div>
+        </div>
+        <div class="li" onclick="goCI('Birosca da Esquina','Av. Afonso Pena, 890 — Centro','restaurante')">
+          <div class="liico" style="background:#F0FFF8;">🥘</div>
+          <div class="lim"><div class="lit">Birosca da Esquina</div><div class="lis">320 m · Prato feito</div></div>
+          <div class="lir"><span class="pill pg"><span class="pdot"></span>~8 min</span></div>
+        </div>
+        <div class="li" onclick="goCI('Club Noir','R. da Bahia, 1.148 — Lourdes','boate')">
+          <div class="liico" style="background:#1A0A2E;">🎵</div>
+          <div class="lim"><div class="lit">Club Noir</div><div class="lis">550 m · Casa noturna</div></div>
+          <div class="lir"><span class="pill pp"><span class="pdot"></span>Aberta</span></div>
+        </div>
+        <div class="li" onclick="goCI('Grão &amp; Cia','R. Carijós, 55 — Centro','café')">
+          <div class="liico" style="background:#F5F0FF;">☕</div>
+          <div class="lim"><div class="lit">Grão &amp; Cia</div><div class="lis">450 m · Café e lanches</div></div>
+          <div class="lir"><span class="pill pr"><span class="pdot"></span>~35 min</span></div>
+        </div>
+      </div>
+      <div class="slbl">Histórico</div>
+      <div class="card" style="padding:0 18px;">
+        <div class="li"><div class="av" style="background:#FFF0F0;color:#cc2233;">SC</div><div class="lim"><div class="lit">Sabor do Centro</div><div class="lis">Ontem · 12h34</div></div><div class="lir"><div class="liv">R$ 38,50</div><div class="lirs"><span class="pill pg" style="font-size:10px;padding:2px 8px;">pago</span></div></div></div>
+        <div class="li"><div class="av" style="background:#1A0A2E;color:#E94560;">CN</div><div class="lim"><div class="lit">Club Noir</div><div class="lis">Sáb · 23h18</div></div><div class="lir"><div class="liv">R$ 84,00</div><div class="lirs"><span class="pill pg" style="font-size:10px;padding:2px 8px;">pago</span></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECK-IN -->
+  <div id="c-ci" style="display:none;">
+    <div class="topbar"><span class="back" onclick="showCHome()">‹</span><div class="topbar-title" id="ci-title">Check-in</div></div>
+    <div class="pb">
+      <div class="steps"><div class="sti"><div class="std active" id="s1">1</div><div class="stl" id="l1"></div></div><div class="sti"><div class="std" id="s2">2</div><div class="stl" id="l2"></div></div><div class="sti" style="flex:0;"><div class="std" id="s3">3</div></div></div>
+
+      <div id="ci-s1">
+        <div id="ci-nc" style="display:none;" class="nc-hero">
+          <div class="nc-lights"><div class="nc-light" style="background:#E94560;"></div><div class="nc-light" style="background:#9b59b6;"></div><div class="nc-light" style="background:#3498db;"></div></div>
+          <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#fff;" id="ci-nc-name">Club Noir</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.45);margin-top:4px;">Casa noturna · Aberta agora</div>
+          <div style="margin-top:12px;font-size:12px;color:rgba(255,255,255,.35);">🔒 QR de saída gerado após pagamento</div>
+        </div>
+        <div id="ci-rh">
+          <div style="font-family:'Syne',sans-serif;font-size:21px;font-weight:700;margin-bottom:3px;" id="ci-pname">–</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:14px;" id="ci-paddr">–</div>
+        </div>
+        <div class="mapph"><div class="mpin">📍</div><div class="mlbl">GPS ativo · você está no raio</div></div>
+        <div class="cardsm"><div style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-size:14px;font-weight:500;">Localização confirmada</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Precisão: ~12 m</div></div><span class="pill pg"><span class="pdot"></span>No raio</span></div></div>
+        <div class="field"><label>Meio de pagamento</label><select><option>💳 Nubank •••• 4521</option><option>💳 Itaú •••• 8830</option><option>⚡ Pix (chave CPF)</option></select></div>
+        <button class="btn btn-p" onclick="ciStep2()">Fazer check-in aqui</button>
+        <button class="btn btn-o" onclick="showCHome()">Cancelar</button>
+      </div>
+
+      <div id="ci-s2" style="display:none;">
+        <div class="qrwrap">
+          <div class="qrbox">
+            <svg width="130" height="130" viewBox="0 0 130 130"><rect width="130" height="130" fill="white"/><rect x="8" y="8" width="34" height="34" rx="4" fill="#1A1A2E"/><rect x="13" y="13" width="24" height="24" rx="2" fill="white"/><rect x="17" y="17" width="16" height="16" rx="1" fill="#1A1A2E"/><rect x="88" y="8" width="34" height="34" rx="4" fill="#1A1A2E"/><rect x="93" y="13" width="24" height="24" rx="2" fill="white"/><rect x="97" y="17" width="16" height="16" rx="1" fill="#1A1A2E"/><rect x="8" y="88" width="34" height="34" rx="4" fill="#1A1A2E"/><rect x="13" y="93" width="24" height="24" rx="2" fill="white"/><rect x="17" y="97" width="16" height="16" rx="1" fill="#1A1A2E"/><rect x="50" y="8" width="6" height="6" fill="#1A1A2E"/><rect x="58" y="8" width="6" height="6" fill="#1A1A2E"/><rect x="66" y="8" width="6" height="6" fill="#1A1A2E"/><rect x="50" y="16" width="6" height="6" fill="#1A1A2E"/><rect x="66" y="16" width="6" height="6" fill="#1A1A2E"/><rect x="50" y="24" width="6" height="6" fill="#1A1A2E"/><rect x="58" y="24" width="6" height="6" fill="#1A1A2E"/><rect x="50" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="58" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="66" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="74" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="82" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="90" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="98" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="106" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="8" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="16" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="24" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="32" y="50" width="6" height="6" fill="#1A1A2E"/><rect x="8" y="58" width="6" height="6" fill="#1A1A2E"/><rect x="24" y="58" width="6" height="6" fill="#1A1A2E"/><rect x="50" y="58" width="6" height="6" fill="#1A1A2E"/><rect x="66" y="58" width="6" height="6" fill="#1A1A2E"/><rect x="82" y="58" width="6" height="6" fill="#1A1A2E"/><rect x="98" y="58" width="6" height="6" fill="#1A1A2E"/><rect x="8" y="66" width="6" height="6" fill="#1A1A2E"/><rect x="16" y="66" width="6" height="6" fill="#1A1A2E"/><rect x="32" y="66" width="6" height="6" fill="#1A1A2E"/><rect x="50" y="66" width="6" height="6" fill="#1A1A2E"/><rect x="58" y="66" width="6" height="6" fill="#1A1A2E"/><rect x="74" y="66" width="6" height="6" fill="#1A1A2E"/><rect x="90" y="66" width="6" height="6" fill="#1A1A2E"/><rect x="106" y="66" width="6" height="6" fill="#1A1A2E"/><rect x="50" y="74" width="6" height="6" fill="#1A1A2E"/><rect x="66" y="74" width="6" height="6" fill="#1A1A2E"/><rect x="82" y="74" width="6" height="6" fill="#1A1A2E"/><rect x="98" y="74" width="6" height="6" fill="#1A1A2E"/><rect x="50" y="82" width="6" height="6" fill="#1A1A2E"/><rect x="58" y="82" width="6" height="6" fill="#1A1A2E"/><rect x="74" y="82" width="6" height="6" fill="#1A1A2E"/><rect x="82" y="82" width="6" height="6" fill="#1A1A2E"/><rect x="50" y="90" width="6" height="6" fill="#1A1A2E"/><rect x="66" y="90" width="6" height="6" fill="#1A1A2E"/><rect x="74" y="90" width="6" height="6" fill="#1A1A2E"/><rect x="106" y="90" width="6" height="6" fill="#1A1A2E"/><rect x="50" y="98" width="6" height="6" fill="#1A1A2E"/><rect x="58" y="98" width="6" height="6" fill="#1A1A2E"/><rect x="82" y="98" width="6" height="6" fill="#1A1A2E"/><rect x="50" y="106" width="6" height="6" fill="#1A1A2E"/><rect x="66" y="106" width="6" height="6" fill="#1A1A2E"/><rect x="90" y="106" width="6" height="6" fill="#1A1A2E"/><rect x="106" y="106" width="6" height="6" fill="#1A1A2E"/></svg>
+          </div>
+          <div class="qrcode">FF-4829</div>
+          <div class="qrvenue" id="qr-venue">–</div>
+          <div class="qrtimer" id="qr-timer">Atualiza em 4:58</div>
+        </div>
+        <div class="cardsm">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:13px;color:var(--muted);">Status</span><span class="pill pg"><span class="pdot"></span>Check-in ativo</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:13px;color:var(--muted);">Total consumido</span><span style="font-weight:600;font-size:15px;" id="c-total">R$ 0,00</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:13px;color:var(--muted);">Pagamento</span><span style="font-size:13px;">💳 Nubank ••••4521</span></div>
+        </div>
+        <div id="c-items-sec" style="display:none;">
+          <div class="slbl">Itens lançados</div>
+          <div class="card"><div id="c-items-list"></div>
+            <div class="divider"></div>
+            <div class="trow"><span class="tl">Subtotal</span><span class="tv" id="c-sub">R$ 0,00</span></div>
+            <div class="trow"><span class="tl">Taxa Fura-fila (4%)</span><span class="tv" id="c-fee">R$ 0,00</span></div>
+            <div class="trow grand"><span class="tl">Total</span><span class="tv" id="c-grand">R$ 0,00</span></div>
+          </div>
+        </div>
+        <div id="c-paid-sec" style="display:none;">
+          <div class="sucwrap" style="padding:20px 0;">
+            <div class="sucico">✅</div>
+            <div class="suctit">Pago!</div>
+            <div class="sucsub" id="c-paid-sub">Obrigado. Recibo salvo no histórico.</div>
+            <div id="c-exit-qr" style="display:none;width:100%;">
+              <div class="slbl" style="text-align:center;">QR de saída — apresente na porta</div>
+              <div class="qrwrap" style="background:linear-gradient(135deg,#0a0a1a,#1a0a2e);">
+                <div class="qrbox"><div style="font-size:42px;">🎫</div></div>
+                <div class="qrcode" style="font-size:16px;letter-spacing:3px;">SAÍDA · OK</div>
+                <div class="qrvenue">Saída liberada — Club Noir</div>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-o" onclick="resetClient()">← Voltar ao início</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bnav">
+    <div class="bn active" id="cbn1" onclick="showCHome();setBN('c',1)"><div class="bn-ico">🏠</div><div class="bn-lbl">Início</div><div class="bn-dot"></div></div>
+    <div class="bn" id="cbn2" onclick="setBN('c',2)"><div class="bn-ico">🔍</div><div class="bn-lbl">Explorar</div><div class="bn-dot"></div></div>
+    <div class="bn" id="cbn3" onclick="setBN('c',3)"><div class="bn-ico">🕐</div><div class="bn-lbl">Histórico</div><div class="bn-dot"></div></div>
+    <div class="bn" id="cbn4" onclick="setBN('c',4)"><div class="bn-ico">👤</div><div class="bn-lbl">Perfil</div><div class="bn-dot"></div></div>
+  </div>
+</div>
+
+<!-- ═══ STAFF ═══ -->
+<div class="screen" id="sc-staff">
+  <div id="st-home">
+    <div class="topbar"><div class="topbar-logo">Fura<span>-</span>fila</div><div class="topbar-act" onclick="showRoles()">Sair</div></div>
+    <div class="pb">
+      <div class="hero" style="background:#0F3460;">
+        <div class="hl">Painel do atendente</div>
+        <div class="hn">João — Caixa 1</div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <div style="flex:1;background:rgba(255,255,255,.08);border-radius:10px;padding:12px;"><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;" id="st-active">0</div><div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;">Check-ins ativos</div></div>
+          <div style="flex:1;background:rgba(255,255,255,.08);border-radius:10px;padding:12px;"><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;" id="st-closed">3</div><div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;">Fechadas hoje</div></div>
+          <div style="flex:1;background:rgba(255,255,255,.08);border-radius:10px;padding:12px;"><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--green);" id="st-rev">R$127</div><div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;">Faturado hoje</div></div>
+        </div>
+      </div>
+      <button class="btn btn-g" onclick="openScanner()">📷 Ler QR do cliente</button>
+      <div class="slbl">Clientes com check-in ativo</div>
+      <div class="card" style="padding:0 18px;" id="st-list">
+        <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;" id="st-empty">Nenhum cliente ativo.<br>Aguardando leitura de QR.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="st-order" style="display:none;">
+    <div class="topbar"><span class="back" onclick="backStHome()">‹</span><div class="topbar-title">Comanda</div></div>
+    <div class="pb">
+      <div class="cardsm" style="display:flex;align-items:center;gap:12px;">
+        <div class="av" style="background:#EEEDFE;color:#3C3489;">LS</div>
+        <div style="flex:1;"><div style="font-size:15px;font-weight:600;">Lucas Silva</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">FF-4829 · Check-in às 12h14</div></div>
+        <span class="pill pg"><span class="pdot"></span>Ativo</span>
+      </div>
+      <div class="slbl">Lançar item</div>
+      <div class="card">
+        <div class="field"><label>Item</label>
+          <select id="st-item-sel">
+            <option value="">Selecionar...</option>
+            <option value="Prato feito|28.90">Prato feito — R$ 28,90</option>
+            <option value="Refrigerante|7.00">Refrigerante — R$ 7,00</option>
+            <option value="Suco natural|9.00">Suco natural — R$ 9,00</option>
+            <option value="Sobremesa|11.00">Sobremesa — R$ 11,00</option>
+            <option value="Café|5.00">Café — R$ 5,00</option>
+            <option value="Água mineral|4.00">Água mineral — R$ 4,00</option>
+            <option value="Drinque|28.00">Drinque — R$ 28,00</option>
+            <option value="Camarote|120.00">Camarote (mesa) — R$ 120,00</option>
+          </select>
+        </div>
+        <div class="field"><label>Quantidade</label><input type="number" id="st-qty" value="1" min="1" max="20"></div>
+        <button class="btn btn-s" onclick="addItem()">+ Lançar na comanda</button>
+      </div>
+      <div class="slbl">Comanda atual</div>
+      <div class="card">
+        <div id="st-items-list"><div style="text-align:center;padding:16px;color:var(--muted);font-size:13px;">Nenhum item ainda.</div></div>
+        <div class="divider"></div>
+        <div class="trow"><span class="tl">Subtotal</span><span class="tv" id="st-sub">R$ 0,00</span></div>
+        <div class="trow"><span class="tl">Taxa Fura-fila (4%)</span><span class="tv" id="st-fee">R$ 0,00</span></div>
+        <div class="trow grand"><span class="tl">Total</span><span class="tv" id="st-grand">R$ 0,00</span></div>
+      </div>
+      <button class="btn btn-p" id="btn-fechar" onclick="askClose()" disabled>Fechar comanda</button>
+      <button class="btn btn-o" onclick="backStHome()">← Voltar</button>
+    </div>
+  </div>
+
+  <div id="st-confirm" style="display:none;">
+    <div class="topbar"><span class="back" onclick="showStOrder()">‹</span><div class="topbar-title">Fechar comanda</div></div>
+    <div class="pb">
+      <div style="text-align:center;padding:24px 0 16px;"><div style="font-size:40px;margin-bottom:12px;">🧾</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;">Posso fechar sua comanda?</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">Lucas Silva · FF-4829</div></div>
+      <div class="cardsm"><div class="trow grand"><span class="tl">Total a cobrar</span><span class="tv" id="st-confirm-total">R$ 0,00</span></div><div class="trow" style="margin-top:6px;"><span class="tl">Meio</span><span class="tv">💳 Nubank ••••4521</span></div></div>
+      <div class="slbl">Resposta do cliente</div>
+      <button class="btn btn-g" onclick="doClose(true)">✅ Sim — debitar agora</button>
+      <button class="btn btn-a" onclick="doClose(false)">⏳ Não — bloquear e aguardar</button>
+      <button class="btn btn-o" onclick="showStOrder()">← Voltar</button>
+    </div>
+  </div>
+
+  <div id="st-done" style="display:none;">
+    <div class="topbar"><div class="topbar-title">Resultado</div></div>
+    <div class="pb">
+      <div class="sucwrap">
+        <div class="sucico" id="done-ico">✅</div>
+        <div class="suctit" id="done-tit">Comanda fechada!</div>
+        <div class="sucsub" id="done-sub">–</div>
+      </div>
+      <button class="btn btn-s" onclick="backStHome()">Próximo cliente</button>
+    </div>
+  </div>
+
+  <!-- SCANNER -->
+  <div id="st-scanner" style="display:none;">
+    <div class="topbar"><span class="back" onclick="closeScanner()">‹</span><div class="topbar-title">Ler QR do cliente</div></div>
+    <div class="pb">
+      <div class="scanner-wrap">
+        <div class="sc-frame">
+          <div class="sc-corner sc-tl"></div><div class="sc-corner sc-tr"></div>
+          <div class="sc-corner sc-bl"></div><div class="sc-corner sc-br"></div>
+        </div>
+        <div class="sc-line"></div>
+        <div style="color:rgba(255,255,255,.4);font-size:13px;">câmera ativa</div>
+      </div>
+      <div class="field"><label>Ou insira o código manualmente</label><input type="text" id="qr-input" placeholder="Ex: FF-4829" style="text-align:center;font-family:'Syne',sans-serif;font-size:20px;letter-spacing:3px;text-transform:uppercase;"></div>
+      <button class="btn btn-g" onclick="processQR()">Confirmar leitura</button>
+      <button class="btn btn-o" onclick="closeScanner()">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="bnav">
+    <div class="bn active" id="sbn1"><div class="bn-ico">🏠</div><div class="bn-lbl">Painel</div><div class="bn-dot"></div></div>
+    <div class="bn" id="sbn2"><div class="bn-ico">📋</div><div class="bn-lbl">Histórico</div><div class="bn-dot"></div></div>
+    <div class="bn" id="sbn3"><div class="bn-ico">👤</div><div class="bn-lbl">Perfil</div><div class="bn-dot"></div></div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN ═══ -->
+<div class="screen" id="sc-admin">
+  <div class="topbar"><div class="topbar-logo">Fura<span>-</span>fila</div><div class="topbar-act" onclick="showRoles()">Sair</div></div>
+  <div class="pb">
+    <div class="hero" style="background:#0F3460;">
+      <div class="hl">Painel administrativo</div>
+      <div class="hn">Sabor do Centro</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:4px;">Hoje · BH · Dia útil</div>
+    </div>
+    <div class="stgrid">
+      <div class="stcard"><div class="stval" style="color:var(--accent);">R$ 127</div><div class="stlbl">Faturado hoje</div><div class="stdelta">↑ +18% vs ontem</div></div>
+      <div class="stcard"><div class="stval">3</div><div class="stlbl">Transações hoje</div><div class="stdelta">↑ +1 vs ontem</div></div>
+      <div class="stcard"><div class="stval">R$ 42</div><div class="stlbl">Ticket médio</div></div>
+      <div class="stcard"><div class="stval">4%</div><div class="stlbl">Taxa Fura-fila</div></div>
+    </div>
+    <div class="slbl">Transações de hoje</div>
+    <div class="card" style="padding:10px 16px;">
+      <table class="dtable"><tr><th>Cliente</th><th>Hora</th><th>Valor</th><th>Status</th></tr>
+        <tr><td><b>Lucas S.</b></td><td style="color:var(--muted);">12h34</td><td><b>R$ 38,50</b></td><td><span class="pill pg" style="font-size:10px;padding:2px 8px;">pago</span></td></tr>
+        <tr><td><b>Maria O.</b></td><td style="color:var(--muted);">12h41</td><td><b>R$ 52,00</b></td><td><span class="pill pg" style="font-size:10px;padding:2px 8px;">pago</span></td></tr>
+        <tr><td><b>Carlos R.</b></td><td style="color:var(--muted);">13h08</td><td><b>R$ 36,50</b></td><td><span class="pill pg" style="font-size:10px;padding:2px 8px;">pago</span></td></tr>
+      </table>
+    </div>
+    <div class="slbl">Atendentes</div>
+    <div class="card" style="padding:0 18px;">
+      <div class="li"><div class="av" style="background:#E1F5EE;color:#0F6E56;">JO</div><div class="lim"><div class="lit">João Oliveira</div><div class="lis">Caixa 1 · Ativo agora</div></div><span class="pill pg"><span class="pdot"></span>Online</span></div>
+      <div class="li"><div class="av" style="background:#FFF0F0;color:#cc2233;">AM</div><div class="lim"><div class="lit">Ana Martins</div><div class="lis">Caixa 2 · Saiu às 11h</div></div><span class="pill pgr"><span class="pdot"></span>Offline</span></div>
+    </div>
+    <div class="slbl">Configurações</div>
+    <div class="card" style="padding:0 18px;">
+      <div class="swrow"><div><div style="font-size:14px;font-weight:500;">Aceitar check-ins</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Permite novos clientes</div></div><label class="sw"><input type="checkbox" checked><span class="swsl"></span></label></div>
+      <div class="swrow"><div><div style="font-size:14px;font-weight:500;">Raio de check-in: 200 m</div></div><button class="btn btn-o" style="width:auto;margin:0;padding:7px 14px;font-size:12px;">Editar</button></div>
+      <div class="swrow"><div><div style="font-size:14px;font-weight:500;">Timeout: 60 min</div></div><button class="btn btn-o" style="width:auto;margin:0;padding:7px 14px;font-size:12px;">Editar</button></div>
+      <div class="swrow"><div><div style="font-size:14px;font-weight:500;">Notificações push</div></div><label class="sw"><input type="checkbox" checked><span class="swsl"></span></label></div>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="bn active"><div class="bn-ico">🏠</div><div class="bn-lbl">Painel</div><div class="bn-dot"></div></div>
+    <div class="bn"><div class="bn-ico">💰</div><div class="bn-lbl">Financeiro</div><div class="bn-dot"></div></div>
+    <div class="bn"><div class="bn-ico">⚙️</div><div class="bn-lbl">Config</div><div class="bn-dot"></div></div>
+  </div>
+</div>
+
+<!-- ═══ SIGNUP ═══ -->
+<div class="screen" id="sc-signup">
+  <div id="sg-welcome">
+    <div class="topbar"><span class="back" onclick="showRoles()">‹</span><div class="topbar-title">Cadastro</div></div>
+    <div class="pb">
+      <div style="text-align:center;padding:24px 0 20px;"><div style="font-size:48px;margin-bottom:14px;">🏪</div><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;">Seja parceiro Fura-fila</div><div style="font-size:14px;color:var(--muted);line-height:1.6;">Cadastre em menos de 3 minutos e comece a receber hoje.</div></div>
+      <div class="card" style="padding:0 18px;">
+        <div class="li"><div style="width:30px;height:30px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#3C3489;flex-shrink:0;">1</div><div class="lim"><div class="lit">Dados do estabelecimento</div><div class="lis">Nome, CNPJ, endereço</div></div></div>
+        <div class="li"><div style="width:30px;height:30px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#0F6E56;flex-shrink:0;">2</div><div class="lim"><div class="lit">Configurações</div><div class="lis">Raio de check-in e timeout</div></div></div>
+        <div class="li"><div style="width:30px;height:30px;border-radius:50%;background:#FAEEDA;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#854F0B;flex-shrink:0;">3</div><div class="lim"><div class="lit">Dados de recebimento</div><div class="lis">Chave Pix para repasses</div></div></div>
+      </div>
+      <div style="background:#E1F5EE;border-radius:var(--rsm);padding:12px 15px;margin-bottom:14px;font-size:13px;color:#0F6E56;">✅ Sem contrato. Sem mensalidade. Paga só quando recebe.</div>
+      <button class="btn btn-p" onclick="sgStep(1)">Começar cadastro →</button>
+    </div>
+  </div>
+
+  <div id="sg-s1" style="display:none;">
+    <div class="topbar"><span class="back" onclick="sgBack(0)">‹</span><div class="topbar-title">Dados — 1 de 3</div></div>
+    <div class="pb">
+      <div class="field"><label>Nome do estabelecimento</label><input type="text" id="sg-nome" placeholder="Ex: Restaurante Sabor &amp; Arte"></div>
+      <div class="field"><label>CNPJ</label><input type="text" id="sg-cnpj" placeholder="00.000.000/0001-00" maxlength="18" oninput="maskCNPJ(this)"></div>
+      <div class="field"><label>CEP</label><div style="display:flex;gap:8px;"><input type="text" id="sg-cep" placeholder="00000-000" maxlength="9" style="flex:1;" oninput="maskCEP(this)"><button class="btn btn-o" style="width:auto;margin:0;padding:0 16px;font-size:13px;" onclick="fetchCEP()">Buscar</button></div></div>
+      <div class="field"><label>Endereço</label><input type="text" id="sg-end" placeholder="Rua, número, bairro"></div>
+      <div class="frow">
+        <div class="field"><label>Cidade</label><input type="text" id="sg-cidade" placeholder="Belo Horizonte"></div>
+        <div class="field"><label>Estado</label><select id="sg-uf"><option>MG</option><option>SP</option><option>RJ</option><option>RS</option><option>DF</option><option>Outro</option></select></div>
+      </div>
+      <div class="field"><label>Tipo</label><select id="sg-tipo"><option value="">Selecionar...</option><option>Restaurante por quilo</option><option>Prato feito / Self-service</option><option>Lanchonete</option><option>Cafeteria</option><option>Casa noturna / Boate</option><option>Food truck</option><option>Outro</option></select></div>
+      <button class="btn btn-p" onclick="sgStep(2)">Continuar →</button>
+    </div>
+  </div>
+
+  <div id="sg-s2" style="display:none;">
+    <div class="topbar"><span class="back" onclick="sgBack(1)">‹</span><div class="topbar-title">Configurações — 2 de 3</div></div>
+    <div class="pb">
+      <div class="card">
+        <div style="font-size:14px;font-weight:500;margin-bottom:6px;">Raio de check-in</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Distância máxima para o cliente fazer check-in.</div>
+        <div class="optgrid" id="raio-opts">
+          <div class="optcard" data-v="100" onclick="selOpt(this,'raio')"><div class="oname">100 m</div><div class="osub">Pequeno</div></div>
+          <div class="optcard sel" data-v="200" onclick="selOpt(this,'raio')"><div class="oname">200 m</div><div class="osub">Recomendado ✓</div></div>
+          <div class="optcard" data-v="400" onclick="selOpt(this,'raio')"><div class="oname">400 m</div><div class="osub">Grande</div></div>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:14px;font-weight:500;margin-bottom:6px;margin-top:4px;">Timeout de comanda</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Tempo máximo antes do débito automático.</div>
+        <div class="optgrid" id="tout-opts">
+          <div class="optcard" data-v="30" onclick="selOpt(this,'tout')"><div class="oname">30 min</div><div class="osub">Rápido</div></div>
+          <div class="optcard sel" data-v="60" onclick="selOpt(this,'tout')"><div class="oname">60 min</div><div class="osub">Recomendado ✓</div></div>
+          <div class="optcard" data-v="90" onclick="selOpt(this,'tout')"><div class="oname">90 min</div><div class="osub">Confortável</div></div>
+        </div>
+      </div>
+      <button class="btn btn-p" onclick="sgStep(3)">Continuar →</button>
+    </div>
+  </div>
+
+  <div id="sg-s3" style="display:none;">
+    <div class="topbar"><span class="back" onclick="sgBack(2)">‹</span><div class="topbar-title">Recebimento — 3 de 3</div></div>
+    <div class="pb">
+      <div class="card">
+        <div class="field"><label>Tipo de chave Pix</label><select id="sg-pixtype" onchange="updPix()"><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="cel">Celular</option><option value="rand">Chave aleatória</option></select></div>
+        <div class="field" style="margin-bottom:0;"><label id="sg-pixlbl">Chave Pix (CNPJ)</label><input type="text" id="sg-pixkey" placeholder="00.000.000/0001-00"></div>
+      </div>
+      <div style="background:#E6F1FB;border-radius:var(--rsm);padding:12px 15px;margin-bottom:13px;font-size:13px;color:#0C447C;">🔒 Dados criptografados. Repasses auditáveis no painel.</div>
+      <div class="field"><label>E-mail do responsável</label><input type="email" id="sg-email" placeholder="email@seurestaurante.com.br"></div>
+      <div class="field"><label>Senha (mín. 8 caracteres)</label><input type="password" id="sg-senha" placeholder="Criar senha"></div>
+      <div class="field"><label>Primeiro atendente (opcional)</label><input type="text" id="sg-atend" placeholder="Nome do atendente"><div style="font-size:12px;color:var(--muted);margin-top:6px;">Um PIN será enviado por SMS.</div></div>
+      <button class="btn btn-p" onclick="sgFinish()">Finalizar cadastro →</button>
+    </div>
+  </div>
+
+  <div id="sg-done" style="display:none;">
+    <div class="topbar"><div class="topbar-title">Cadastro concluído</div></div>
+    <div class="pb">
+      <div class="sucwrap">
+        <div class="sucico">🎉</div>
+        <div class="suctit">Bem-vindo!</div>
+        <div class="sucsub">Seu estabelecimento está ativo no Fura-fila. Validação do CNPJ em andamento.</div>
+        <div class="card" style="width:100%;text-align:left;padding:0 16px;">
+          <div class="li"><div style="font-size:20px;">✅</div><div class="lim"><div class="lit" id="sg-done-nome">–</div><div class="lis">Estabelecimento criado</div></div></div>
+          <div class="li"><div style="font-size:20px;">✅</div><div class="lim"><div class="lit">Raio: <span id="sg-done-raio">200m</span></div><div class="lis">Configurável no painel</div></div></div>
+          <div class="li"><div style="font-size:20px;">✅</div><div class="lim"><div class="lit">Timeout: <span id="sg-done-tout">60 min</span></div><div class="lis">Configurável no painel</div></div></div>
+          <div class="li"><div style="font-size:20px;">✅</div><div class="lim"><div class="lit">Chave Pix cadastrada</div><div class="lis">Repasses em D+1</div></div></div>
+        </div>
+      </div>
+      <button class="btn btn-s" onclick="startApp('admin')">Acessar painel do gestor →</button>
+      <button class="btn btn-o" onclick="sgReset()">Cadastrar outro</button>
+    </div>
+  </div>
+
+  <div class="bnav" style="justify-content:center;">
+    <div class="bn active"><div class="bn-ico">🏪</div><div class="bn-lbl">Cadastro</div><div class="bn-dot"></div></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  const b = document.getElementById('inst-bar');
+  if(b) b.style.display = 'flex';
+});
+function doInstall() {
+  if(deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; document.getElementById('inst-bar').style.display='none'; }); }
+  else toast('Abra no navegador do celular para instalar');
+}
+
+const state = { checkinActive:false, place:'', placeType:'', items:[], total:0, activeCheckins:0, sgRaio:200, sgTout:60, sgNome:'' };
+
+function showRoles() { document.getElementById('role-screen').style.display='flex'; document.getElementById('app').style.display='none'; }
+function startApp(role) {
+  document.getElementById('role-screen').style.display='none';
+  const app = document.getElementById('app');
+  app.style.display='flex';
+  ['client','staff','admin','signup'].forEach(r => document.getElementById('sc-'+r).classList.remove('active'));
+  document.getElementById('sc-'+role).classList.add('active');
+}
+
+function toast(msg, dur=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+function setBN(role, n) {
+  const prefix = role==='c'?'cbn':'sbn';
+  document.querySelectorAll(`[id^="${prefix}"]`).forEach((el,i) => el.classList.toggle('active', i+1===n));
+}
+
+// ── CLIENT ──
+function showCHome() {
+  document.getElementById('c-home').style.display='block';
+  document.getElementById('c-ci').style.display='none';
+  setBN('c',1);
+}
+function goCI(name, addr, type) {
+  state.place = name; state.placeType = type;
+  document.getElementById('c-home').style.display='none';
+  document.getElementById('c-ci').style.display='block';
+  document.getElementById('ci-title').textContent = name;
+  document.getElementById('ci-pname').textContent = name;
+  document.getElementById('ci-paddr').textContent = addr;
+  document.getElementById('qr-venue').textContent = name;
+  document.getElementById('ci-nc').style.display  = type==='boate' ? 'block' : 'none';
+  document.getElementById('ci-rh').style.display  = type==='boate' ? 'none' : 'block';
+  document.getElementById('ci-nc-name') && (document.getElementById('ci-nc-name').textContent = name);
+  document.getElementById('ci-s1').style.display='block';
+  document.getElementById('ci-s2').style.display='none';
+  document.getElementById('c-paid-sec').style.display='none';
+  document.getElementById('c-items-sec').style.display='none';
+  setSteps(1);
+}
+function setSteps(n) {
+  for(let i=1;i<=3;i++){
+    const d=document.getElementById('s'+i);
+    if(!d)continue;
+    d.className='std'+(i<n?' done':i===n?' active':'');
+    d.textContent=i<n?'✓':i;
+  }
+  for(let i=1;i<=2;i++){
+    const l=document.getElementById('l'+i);
+    if(l)l.className='stl'+(i<n?' done':'');
+  }
+}
+function ciStep2() {
+  document.getElementById('ci-s1').style.display='none';
+  document.getElementById('ci-s2').style.display='block';
+  setSteps(2);
+  state.checkinActive=true; state.items=[]; state.total=0;
+  updClientDisplay();
+  startQRTimer();
+  state.activeCheckins++;
+  updStaffHome();
+  toast('✅ Check-in realizado! Mostre o QR ao atendente.');
+}
+let qrInt;
+function startQRTimer() {
+  let s=298; clearInterval(qrInt);
+  qrInt=setInterval(()=>{ s--; if(s<=0)s=298; document.getElementById('qr-timer').textContent=`Atualiza em ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; },1000);
+}
+function updClientDisplay() {
+  const sub=state.total, fee=sub*.04, grand=sub+fee;
+  document.getElementById('c-total').textContent=`R$ ${grand.toFixed(2).replace('.',',')}`;
+  const sec=document.getElementById('c-items-sec');
+  if(state.items.length>0){
+    sec.style.display='block';
+    document.getElementById('c-items-list').innerHTML=state.items.map(it=>`<div class="aitem"><span class="an">${it.name}</span><span class="aq">x${it.qty}</span><span class="ap">R$ ${(it.price*it.qty).toFixed(2).replace('.',',')}</span></div>`).join('');
+    document.getElementById('c-sub').textContent=`R$ ${sub.toFixed(2).replace('.',',')}`;
+    document.getElementById('c-fee').textContent=`R$ ${fee.toFixed(2).replace('.',',')}`;
+    document.getElementById('c-grand').textContent=`R$ ${grand.toFixed(2).replace('.',',')}`;
+  } else sec.style.display='none';
+}
+function resetClient() {
+  state.checkinActive=false; state.items=[]; state.total=0; clearInterval(qrInt);
+  document.getElementById('c-paid-sec').style.display='none';
+  document.getElementById('c-items-sec').style.display='none';
+  showCHome();
+}
+
+// ── STAFF ──
+function updStaffHome() {
+  document.getElementById('st-active').textContent=state.activeCheckins;
+  const list=document.getElementById('st-list');
+  const empty=document.getElementById('st-empty');
+  if(state.activeCheckins>0){
+    if(empty)empty.style.display='none';
+    list.innerHTML=`<div class="li" onclick="openOrder()" style="cursor:pointer;">
+      <div class="av" style="background:#EEEDFE;color:#3C3489;">LS</div>
+      <div class="lim"><div class="lit">Lucas Silva</div><div class="lis">FF-4829 · 12h14</div></div>
+      <div class="lir"><span class="pill pg"><span class="pdot"></span>Ativo</span><div class="lirs">Abrir →</div></div>
+    </div>`;
+  } else {
+    list.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;" id="st-empty">Nenhum cliente ativo.<br>Aguardando leitura de QR.</div>';
+  }
+}
+function openScanner() {
+  document.getElementById('st-home').style.display='none';
+  document.getElementById('st-scanner').style.display='block';
+  document.getElementById('st-order').style.display='none';
+  document.getElementById('st-confirm').style.display='none';
+  document.getElementById('st-done').style.display='none';
+  setTimeout(()=>document.getElementById('qr-input').focus(),300);
+}
+function closeScanner() {
+  document.getElementById('st-scanner').style.display='none';
+  document.getElementById('st-home').style.display='block';
+}
+function processQR() {
+  const code=document.getElementById('qr-input').value.trim().toUpperCase();
+  if(code==='FF-4829'||state.checkinActive){ closeScanner(); openOrder(); }
+  else toast('❌ Código não encontrado.');
+}
+function openOrder() {
+  document.getElementById('st-home').style.display='none';
+  document.getElementById('st-scanner').style.display='none';
+  document.getElementById('st-order').style.display='block';
+  document.getElementById('st-confirm').style.display='none';
+  document.getElementById('st-done').style.display='none';
+  renderStItems();
+}
+function showStOrder() {
+  document.getElementById('st-confirm').style.display='none';
+  document.getElementById('st-order').style.display='block';
+}
+function addItem() {
+  const sel=document.getElementById('st-item-sel').value;
+  if(!sel){toast('⚠️ Selecione um item.');return;}
+  const qty=parseInt(document.getElementById('st-qty').value)||1;
+  const[name,price]=sel.split('|');
+  const ex=state.items.find(i=>i.name===name);
+  if(ex)ex.qty+=qty; else state.items.push({name,price:parseFloat(price),qty});
+  state.total=state.items.reduce((s,i)=>s+i.price*i.qty,0);
+  renderStItems();
+  state.items.forEach(it=>{ const ci=state.items.find(i=>i.name===it.name); });
+  // sync client
+  updClientDisplay();
+  document.getElementById('st-item-sel').value='';
+  document.getElementById('st-qty').value=1;
+  toast(`✅ ${name} x${qty} adicionado`);
+}
+function renderStItems() {
+  const list=document.getElementById('st-items-list');
+  const btn=document.getElementById('btn-fechar');
+  if(state.items.length===0){
+    list.innerHTML='<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px;">Nenhum item ainda.</div>';
+    btn.disabled=true;
+  } else {
+    list.innerHTML=state.items.map(it=>`<div class="aitem"><span class="an">${it.name}</span><span class="aq">x${it.qty}</span><span class="ap">R$ ${(it.price*it.qty).toFixed(2).replace('.',',')}</span></div>`).join('');
+    btn.disabled=false;
+  }
+  const sub=state.total,fee=sub*.04,grand=sub+fee;
+  document.getElementById('st-sub').textContent=`R$ ${sub.toFixed(2).replace('.',',')}`;
+  document.getElementById('st-fee').textContent=`R$ ${fee.toFixed(2).replace('.',',')}`;
+  document.getElementById('st-grand').textContent=`R$ ${grand.toFixed(2).replace('.',',')}`;
+}
+function askClose() {
+  const grand=((state.total)*1.04).toFixed(2).replace('.',',');
+  document.getElementById('st-confirm-total').textContent=`R$ ${grand}`;
+  document.getElementById('st-order').style.display='none';
+  document.getElementById('st-confirm').style.display='block';
+}
+function doClose(yes) {
+  const grand=(state.total*1.04).toFixed(2).replace('.',',');
+  document.getElementById('st-confirm').style.display='none';
+  document.getElementById('st-done').style.display='block';
+  if(yes){
+    document.getElementById('done-ico').textContent='✅';
+    document.getElementById('done-tit').textContent='Comanda fechada!';
+    document.getElementById('done-sub').textContent=`Débito de R$ ${grand} realizado com sucesso.`;
+    document.getElementById('c-paid-sec').style.display='block';
+    document.getElementById('c-paid-sub').textContent=`Débito de R$ ${grand} no cartão.`;
+    // boate: mostrar QR de saída
+    const exitQR=document.getElementById('c-exit-qr');
+    if(exitQR) exitQR.style.display=state.placeType==='boate'?'block':'none';
+    setSteps(3);
+    state.activeCheckins=0; updStaffHome();
+    const cl=document.getElementById('st-closed');
+    cl.textContent=parseInt(cl.textContent)+1;
+  } else {
+    document.getElementById('done-ico').textContent='⏳';
+    document.getElementById('done-tit').textContent='Valor bloqueado';
+    document.getElementById('done-sub').textContent=`R$ ${grand} pré-autorizado. Aguardando retorno.`;
+  }
+  state.items=[]; state.total=0;
+}
+function backStHome() {
+  document.getElementById('st-home').style.display='block';
+  document.getElementById('st-order').style.display='none';
+  document.getElementById('st-confirm').style.display='none';
+  document.getElementById('st-done').style.display='none';
+  document.getElementById('st-scanner').style.display='none';
+}
+
+// ── SIGNUP ──
+function sgStep(n) {
+  if(n===1){
+    document.getElementById('sg-welcome').style.display='none';
+    document.getElementById('sg-s1').style.display='block';
+  } else if(n===2){
+    const nome=document.getElementById('sg-nome').value.trim();
+    const cnpj=document.getElementById('sg-cnpj').value.trim();
+    if(!nome){toast('⚠️ Informe o nome.');return;}
+    if(cnpj.length<14){toast('⚠️ CNPJ inválido.');return;}
+    state.sgNome=nome;
+    document.getElementById('sg-s1').style.display='none';
+    document.getElementById('sg-s2').style.display='block';
+  } else if(n===3){
+    document.getElementById('sg-s2').style.display='none';
+    document.getElementById('sg-s3').style.display='block';
+  }
+}
+function sgBack(n) {
+  ['sg-welcome','sg-s1','sg-s2','sg-s3','sg-done'].forEach((id,i)=>document.getElementById(id).style.display=i===n?'block':'none');
+  if(n===0){document.getElementById('sg-welcome').style.display='block';}
+}
+function sgFinish() {
+  const email=document.getElementById('sg-email').value.trim();
+  const senha=document.getElementById('sg-senha').value;
+  if(!email||!email.includes('@')){toast('⚠️ E-mail inválido.');return;}
+  if(senha.length<8){toast('⚠️ Senha mínima de 8 caracteres.');return;}
+  document.getElementById('sg-s3').style.display='none';
+  document.getElementById('sg-done').style.display='block';
+  document.getElementById('sg-done-nome').textContent=state.sgNome||'Seu estabelecimento';
+  document.getElementById('sg-done-raio').textContent=state.sgRaio+'m';
+  document.getElementById('sg-done-tout').textContent=state.sgTout+' min';
+  toast('🎉 Cadastro realizado!',3000);
+}
+function sgReset() {
+  ['sg-welcome','sg-s1','sg-s2','sg-s3','sg-done'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('sg-welcome').style.display='block';
+  ['sg-nome','sg-cnpj','sg-cep','sg-end','sg-email','sg-senha','sg-atend','sg-pixkey'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+function selOpt(el, group) {
+  document.querySelectorAll(`#${group==='raio'?'raio':'tout'}-opts .optcard`).forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+  if(group==='raio')state.sgRaio=parseInt(el.dataset.v);
+  else state.sgTout=parseInt(el.dataset.v);
+}
+function maskCNPJ(el){let v=el.value.replace(/\D/g,'').substring(0,14);v=v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');el.value=v;}
+function maskCEP(el){let v=el.value.replace(/\D/g,'').substring(0,8);if(v.length>5)v=v.substring(0,5)+'-'+v.substring(5);el.value=v;}
+function fetchCEP(){
+  const cep=document.getElementById('sg-cep').value.replace(/\D/g,'');
+  if(cep.length!==8){toast('⚠️ CEP inválido.');return;}
+  toast('🔍 Buscando endereço...');
+  setTimeout(()=>{
+    document.getElementById('sg-end').value='Rua dos Andradas, 142 — Centro';
+    document.getElementById('sg-cidade').value='Belo Horizonte';
+    toast('✅ Endereço encontrado!');
+  },900);
+}
+function updPix(){
+  const t=document.getElementById('sg-pixtype').value;
+  const l={cnpj:'Chave Pix (CNPJ)',email:'Chave Pix (e-mail)',cel:'Chave Pix (celular)',rand:'Chave aleatória'};
+  const p={cnpj:'00.000.000/0001-00',email:'email@empresa.com',cel:'(31) 9 0000-0000',rand:'Cole sua chave aleatória'};
+  document.getElementById('sg-pixlbl').textContent=l[t];
+  document.getElementById('sg-pixkey').placeholder=p[t];
+}
+</script>
+</body>
+</html>
